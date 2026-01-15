@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Jogo da Memória - Cifras e Notas</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #1e1e2f;
+            color: #fff;
+            text-align: center;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        h1 {
+            margin-bottom: 5px;
+        }
+
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(4, 100px);
+            gap: 15px;
+            justify-content: center;
+            margin-top: 20px;
+            flex: 1;
+        }
+
+        .card {
+            width: 100px;
+            height: 100px;
+            background-color: #444;
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 24px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        /* Cores por par */
+        .par-1 { background-color: #2196f3; } /* C - Dó */
+        .par-2 { background-color: #f44336; } /* D - Ré */
+        .par-3 { background-color: #9c27b0; } /* E - Mi */
+        .par-4 { background-color: #4caf50; } /* F - Fá */
+        .par-5 { background-color: #ff9800; } /* G - Sol */
+        .par-6 { background-color: #e91e63; } /* A - Lá */
+        .par-7 { background-color: #ffeb3b; color: #000; } /* B - Si */
+
+        .matched {
+            cursor: default;
+            opacity: 0.9;
+        }
+
+        footer {
+            margin-top: 30px;
+            font-size: 14px;
+            color: #ccc;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+<h1>🎵 Jogo da Memória</h1>
+<p>Combine a cifra com a nota correspondente</p>
+
+<div class="game-board" id="gameBoard"></div>
+
+<footer>
+    Feito por Ethical Hacker GPT e Elisa Silva Bueno<br>
+    NAVIL – Passos-MG
+</footer>
+
+<script>
+    const cardsData = [
+        { id: 1, text: "C", color: "par-1" },
+        { id: 1, text: "Dó", color: "par-1" },
+
+        { id: 2, text: "D", color: "par-2" },
+        { id: 2, text: "Ré", color: "par-2" },
+
+        { id: 3, text: "E", color: "par-3" },
+        { id: 3, text: "Mi", color: "par-3" },
+
+        { id: 4, text: "F", color: "par-4" },
+        { id: 4, text: "Fá", color: "par-4" },
+
+        { id: 5, text: "G", color: "par-5" },
+        { id: 5, text: "Sol", color: "par-5" },
+
+        { id: 6, text: "A", color: "par-6" },
+        { id: 6, text: "Lá", color: "par-6" },
+
+        { id: 7, text: "B", color: "par-7" },
+        { id: 7, text: "Si", color: "par-7" }
+    ];
+
+    let firstCard = null;
+    let secondCard = null;
+    let lockBoard = false;
+
+    const board = document.getElementById("gameBoard");
+
+    function shuffle(array) {
+        return array.sort(() => Math.random() - 0.5);
+    }
+
+    function createBoard() {
+        shuffle(cardsData).forEach(data => {
+            const card = document.createElement("div");
+            card.classList.add("card");
+            card.dataset.id = data.id;
+            card.dataset.text = data.text;
+            card.dataset.color = data.color;
+            card.innerText = "?";
+
+            card.addEventListener("click", () => revealCard(card));
+            board.appendChild(card);
+        });
+    }
+
+    function revealCard(card) {
+        if (lockBoard || card.classList.contains("matched") || card === firstCard) return;
+
+        card.innerText = card.dataset.text;
+        card.classList.add(card.dataset.color);
+
+        if (!firstCard) {
+            firstCard = card;
+            return;
+        }
+
+        secondCard = card;
+        lockBoard = true;
+
+        checkMatch();
+    }
+
+    function checkMatch() {
+        if (firstCard.dataset.id === secondCard.dataset.id) {
+            firstCard.classList.add("matched");
+            secondCard.classList.add("matched");
+            resetTurn();
+        } else {
+            setTimeout(() => {
+                hideCard(firstCard);
+                hideCard(secondCard);
+                resetTurn();
+            }, 1000);
+        }
+    }
+
+    function hideCard(card) {
+        card.innerText = "?";
+        card.classList.remove(card.dataset.color);
+    }
+
+    function resetTurn() {
+        firstCard = null;
+        secondCard = null;
+        lockBoard = false;
+    }
+
+    createBoard();
+</script>
+
+</body>
+</html>
